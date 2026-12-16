@@ -4,7 +4,7 @@
 // Uses @fhevm/sdk (viem) directly for encryption / user decryption on a live network —
 // the Hardhat plugin's fhevm helpers only work on development networks.
 import fs from 'node:fs';
-import { createPublicClient, createWalletClient, http, parseAbi, formatUnits, formatEther, defineChain } from 'viem';
+import { createPublicClient, createWalletClient, http, parseAbi, parseEventLogs, formatUnits, formatEther, defineChain } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet as viemBscTestnet, sepolia as viemSepolia } from 'viem/chains';
 import { bscTestnet as zamaBscTestnet, sepolia as zamaSepolia } from '@fhevm/sdk/chains';
@@ -93,7 +93,7 @@ async function decryptHandle(fhevm, contractAddress, handle) {
   const signedPermit = await fhevm.signLegacyDecryptionPermit({
     contractAddresses: [contractAddress],
     startTimestamp: Math.floor(Date.now() / 1000) - 120,
-    durationSeconds: 600,
+    durationSeconds: 86400, // SDK requires a whole number of days
     signerAddress: account.address,
     signer: { signTypedData: (data) => account.signTypedData(data) },
     transportKeyPair,
@@ -148,8 +148,9 @@ async function cmdShield(amountWhole = 1000) {
   }
   const hash = await wallet.writeContract({ address: ADDR.cusdc, abi: wrapperAbi, functionName: 'wrap', args: [account.address, amount] });
   const r = await waitTx(hash, `wrap ${amountWhole} USDCMock -> cUSDCMock`);
-  const wrapLog = r.logs.map((l) => { try { return { args: l.args }; } catch { return null; } }).find((l) => l?.args?.roundedAmount !== undefined);
-  console.log('  Wrap event:', wrapLog ? `to=${wrapLog.args.to} roundedAmount=${wrapLog.args.roundedAmount} handle=${wrapLog.args.encryptedWrappedAmount}` : '(not decoded)');
+  const evs = parseEventLogs({ abi: wrapperAbi, logs: r.logs });
+  const w = evs.find((e) => e.eventName === 'Wrap');
+  console.log('  Wrap event:', w ? `to=${w.args.to} roundedAmount=${w.args.roundedAmount} handle=${w.args.encryptedWrappedAmount}` : '(not decoded)');
   const s = readState(); s.txs = { ...(s.txs ?? {}), shield: hash }; writeState(s);
   const cHandle = await pub.readContract({ address: ADDR.cusdc, abi: wrapperAbi, functionName: 'confidentialBalanceOf', args: [account.address] });
   console.log('  cUSDC balance handle:', cHandle);
@@ -187,6 +188,14 @@ async function cmdIncrement(value = 7) {
   const s = readState(); s.txs = { ...(s.txs ?? {}), increment: hash }; writeState(s);
 }
 
+async function cmdCbalance() {
+  const cHandle = await pub.readContract({ address: ADDR.cusdc, abi: wrapperAbi, functionName: 'confidentialBalanceOf', args: [account.address] });
+  console.log('  cUSDC balance handle:', cHandle);
+  const fhevm = await getFhevm();
+  const v = await decryptHandle(fhevm, ADDR.cusdc, cHandle);
+  console.log('  cUSDC balance (6dp, user-decrypted):', formatUnits(v.value, 6), 'cUSDC  [raw', v.value + ']');
+}
+
 async function cmdDecrypt() {
   const state = readState();
   if (!state.counter) throw new Error('No counter deployed');
@@ -206,6 +215,7 @@ try {
   else if (cmd === 'deploy') await cmdDeploy();
   else if (cmd === 'increment') await cmdIncrement(n ?? 7);
   else if (cmd === 'decrypt') await cmdDecrypt();
+  else if (cmd === 'cbalance') await cmdCbalance();
   else if (cmd === 'all') {
     await cmdStatus();
     const tbnb = await pub.getBalance({ address: account.address });

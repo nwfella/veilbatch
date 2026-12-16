@@ -1,0 +1,13 @@
+{
+  "txs": {
+    "mint": "0xb9d36a000da26c26d541130ed298282107dedd07e6a725c0349a09c3902388ca",
+    "shield": "0x9c8618c6388caa60d50ec44281a8818f8a982225408ddaabe9e6c4841eef9a47",
+    "deploy": "0xf821a7981be1b98871f7ca4f133cdca7d23bde5488c41083abb79a9a73b5900c",
+    "increment": "0xeac7f55a3cbf31e856a1fdbdeda80e1ae679033687e6f09e1b1197d133aee06b"
+  },
+  "counter": "0x899c806a982532165fc39b9948cad4ad09538fcd",
+  "verified": {
+    "counterDecrypted": 7,
+    "cusdcBalance": "1000 cUSDC"
+  }
+}
