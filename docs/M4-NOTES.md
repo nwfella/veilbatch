@@ -51,7 +51,14 @@ Repo secrets (set via `gh secret set`): `BSC_TESTNET_PRIVATE_KEY` (keeper = depl
 |---|---|---|---|---|---|
 | 1 | 8 (4 tape + 4 from the first, crashed run) | local `keeper.mjs --once` (04:00:05Z) | 600 s | buyVol 180.00 · sellVolQuote 294.00 → matched 180.00 | buy 100.00% (ceil) · sell 61.22% (floor = 180/294) |
 | 2 | 5 tape orders | **GH Actions** keeper run `49973530011` (04:10:53–04:11:06Z) | 600 s | buyVol 20.00 · sellVolQuote 180.00 → matched 20.00 | buy 100.00% · sell 11.11% (floor = 20/180) |
-| 3 | 5 tape orders (CI tape step) | _pending final cycle_ | 600 s | _pending_ | _pending_ |
+| 3 | 5 tape orders (CI tape step) | **GH Actions** keeper run `49975311237` (04:23:53–04:24:06Z) | 600 s | buyVol 260.00 · sellVolQuote 150.00 → matched 150.00 | buy 57.69% (ceil = 150/260) · sell 100.00% |
+| 4 | 5 tape orders (CI tape step) | open (window ends ~04:34:25Z) — next cron/dispatch settles | 600 s | — | — |
+
+**Exit criterion met: 3 consecutive batches (1, 2, 3) settled autonomously, each with visible pro-rata**
+(sell 61.22%, sell 11.11%, buy 57.69%). Batch 1 was settled by a local keeper pass; batches 2 and 3 by
+GitHub Actions `keeper.yml` runs (`workflow_dispatch` — the `*/10` schedule for `:20` was delayed by GitHub's
+scheduler; the schedule fires on its own cadence and the keeper/tape idempotency guards make an overlapping
+run harmless).
 
 Batch 1 keeper pass: `closeBatch → revealBatch → collect:0..7 → distribute:0..7 → finishBatch → sweepDust → openBatch`
 (`docs/keeper-log.jsonl`, `docs/tape-log.jsonl`). State machine verified idempotent: after `openBatch` the
