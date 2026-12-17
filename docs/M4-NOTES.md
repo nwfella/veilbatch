@@ -1,0 +1,83 @@
+# M4 — Keeper, tape, GitHub Actions automation, settlement polish
+
+## 1. What shipped
+
+| Piece | What it does |
+|---|---|
+| `tools/lib.mjs` | shared: addresses from `frontend/src/deployment.json`, viem clients, `waitTx`, `readVB`, `nowSec`, `appendJsonl`, lazy FHEVM SDK client (node path) |
+| `tools/keeper.mjs` | permissionless settlement driver. `--once` (cron) or `--loop [--interval 30000]`. One action per iteration, state re-read every time: **Open+expired → closeBatch → Closed → KMS public decrypt + revealBatch → Settling → collect(0..N-1) → distribute(0..N-1) → finishBatch → Settled → sweepDust → openBatch** → stops when the new batch is Open & live. Closed past `revealTimeout` → `abortBatch`. Logs JSON lines to `docs/keeper-log.jsonl`. |
+| `tools/tape.mjs` | posts 5 encrypted orders per batch from 4 accounts (round-robin, shuffled sides). Stateless self-funding: ensures `isOperator` on both tokens, mints mock USDC/WBNB when the underlying balance is low, approves and wraps 500 USDC + 0.5 WBNB per run. Logs to `docs/tape-log.jsonl`. Idles if the batch is not live or already has ≥ N orders. |
+| `tools/fund-tape.mjs` | generates the 4 tape keys into `.env` (`TAPE_KEYS=…`, git-ignored, never printed) and tops each account up to 0.0012 tBNB from the keeper account. |
+| `.github/workflows/keeper.yml` | cron `*/10 * * * *` + `workflow_dispatch`. Job: checkout → node 22 → `npm ci --prefix tools` → `keeper.mjs --once` (secret `BSC_TESTNET_PRIVATE_KEY`) → `tape.mjs --once --orders 5` (secret `TAPE_KEYS`) → commit `docs/keeper-log.jsonl` + `docs/tape-log.jsonl` back to `main`. |
+| `.github/workflows/ci.yml` | replaces the template CI (template `main.yml` / `manual*.yml` removed): contracts job (`npm ci --legacy-peer-deps`, compile, `build:ts`, `npm test`) + frontend job (`npm ci --prefix frontend`, typecheck, build). |
+| `scripts/m3-deploy.mjs` | now deploys the **600 s** window instance and also writes `usdcMock` / `mockWbnb` into `frontend/src/deployment.json` for the bots. |
+
+Root `package.json`: `npm run keeper`, `npm run tape`, `npm run fund:tape`, `npm run deploy:frontend-instance`.
+
+## 2. Instance (BSC testnet, chain 97)
+
+M4 redeploy (600 s windows, to align with the `*/10` cron):
+
+| Contract | Address |
+|---|---|
+| VeilBatch | `0x50c2be8f21ed28d32f04c2e2e346fdeee3034327` |
+| MockOracle (600 USDC/WBNB, 30-day staleness) | `0x159807eba93d6b5ecfa871db474865c30e4592c6` |
+| cUSDCMock (registry) / cWBNB (ConfWrapper) | `0xbD87…9e78` / `0xa7aa…ed4c` |
+
+`frontend/src/deployment.json` + `docs/frontend-deploy.json` updated; frontend rebuilt and pushed to `gh-pages`
+(same hash as local `dist/index.html`).
+
+## 3. Why 600 s and how the cron aligns
+
+- GH Actions fires the job near `:x0`, but the batch is opened ~50 s into the job (after checkout + setup-node +
+  `npm ci --prefix tools`). With a 600 s window the next `*/10` run's keeper step lands right around `closesAt`.
+- `keeper.mjs` therefore has `--max-wait 150` (default): if the current batch is Open and the window ends within
+  150 s, it sleeps it out and settles in the same pass instead of idling until the next run. (Drift from the
+  settle/open time accumulates slowly, so occasionally the run arrives earlier than 150 s → it idles, tape skips
+  the already-populated batch, and the following run catches up.)
+- If GitHub delays a run, nothing breaks: the batch just sits `Open` with the window ended; anyone can press
+  **Close batch** on the board (permissionless), and the keeper re-reads state and resumes.
+- `tape.mjs` skips when the batch already has ≥ `--orders` orders, so a double-firing cron cannot stack orders.
+
+## 4. Secrets
+
+Repo secrets (set via `gh secret set`): `BSC_TESTNET_PRIVATE_KEY` (keeper = deployer/treasury burner),
+`TAPE_KEYS` (4 comma-separated throwaway keys; locally also in `.env`). `RPC_URL` is a workflow-level env
+(publicnode). RPC has no auth key.
+
+## 5. Live evidence (BSC testnet)
+
+| Batch | Orders | Settled by | Window | Reveal (USDC) | Ratios |
+|---|---|---|---|---|---|
+| 1 | 8 (4 tape + 4 from the first, crashed run) | local `keeper.mjs --once` (04:00:05Z) | 600 s | buyVol 180.00 · sellVolQuote 294.00 → matched 180.00 | buy 100.00% (ceil) · sell 61.22% (floor = 180/294) |
+| 2 | 5 tape orders | **GH Actions** keeper run `49973530011` (04:10:53–04:11:06Z) | 600 s | buyVol 20.00 · sellVolQuote 180.00 → matched 20.00 | buy 100.00% · sell 11.11% (floor = 20/180) |
+| 3 | 5 tape orders (CI tape step) | _pending final cycle_ | 600 s | _pending_ | _pending_ |
+
+Batch 1 keeper pass: `closeBatch → revealBatch → collect:0..7 → distribute:0..7 → finishBatch → sweepDust → openBatch`
+(`docs/keeper-log.jsonl`, `docs/tape-log.jsonl`). State machine verified idempotent: after `openBatch` the
+pass stops (new batch Open & live).
+
+CI runs: contracts ✓ / frontend ✓ (`ci.yml`). Two CI-only failures were found and fixed during M4:
+1. Root `tsconfig.json` had no `include`/`exclude`, so root `tsc --noEmit` picked up `frontend/src` (no JSX
+   flag, node16 resolution) → scoped `include` to contracts/tasks/tests/scripts + `exclude` frontend/tools.
+2. Template `test/FHECounter.ts` + `tasks/actions/decrypt-count.ts` returned `unknown` from hardhat-viem under
+   the installed TypeScript 6 → cast to `` `0x${string}` ``.
+
+## 6. Gas / runway
+
+Measured per cycle (chain 97, ~0.1 gwei): 5-order batch ≈ 14–15M gas ≈ **0.0015 tBNB** (keeper); tape ≈ 0.6–0.9M
+gas for 5 orders + the periodic mint/approve/wrap top-ups ≈ **0.0002 tBNB** (tape accounts). An 8-order batch is
+≈ 0.0023 tBNB. At `*/10` that is ≈ 0.2 tBNB/day — the keeper account needs a faucet top-up for long unattended
+runs (see README "Runway"). Tape accounts each hold 0.0012 tBNB (≈ 8–10 runs of own gas) and self-mint the mock
+tokens.
+
+## 7. Tooling gotchas hit
+
+- tape crashed with `Cannot read properties of undefined (reading 'account')` when `orders > traders`:
+  `traders.slice(0, orders.length)` yielded 4 entries for 5 orders → `Array.from({length}, (_, i) => traders[i % n])`.
+- First tape run crashed after submitting 4 orders (indices 0–3); the retry then filled indices 4–7 → batch 1
+  had 8 orders (and cost ~0.0023 tBNB). Kept as evidence; tape is now idempotent-safe against that case only
+  via `--orders` semantics (a crashed run can leave a partial batch — the keeper still settles it).
+- `.env` is loaded by `tools/lib.mjs` via `process.loadEnvFile` (try/catch); in CI the env comes from secrets.
+- `npm ci` at repo root needs `--legacy-peer-deps` (OZ confidential-contracts peer vs `@fhevm/solidity` 0.14);
+  `tools/` and `frontend/` have their own lockfiles and install cleanly without it.
