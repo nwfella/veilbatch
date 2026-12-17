@@ -110,3 +110,4 @@
 {"ts":"2026-12-17T04:39:32.439Z","action":"pass","batchId":"5","state":"Open","oracleTicks":"600000000","submitted":5,"orders":[{"index":0,"trader":"0x264336…","side":"buy"},{"index":1,"trader":"0xB2Ac82…","side":"buy"},{"index":2,"trader":"0x213D05…","side":"buy"},{"index":3,"trader":"0xa6383B…","side":"sell"},{"index":4,"trader":"0x264336…","side":"sell"}]}
 {"ts":"2026-12-17T10:54:33.439Z","action":"idle","idle":true,"batchId":"5","state":1,"reason":"no live open batch"}
 {"ts":"2026-12-17T17:03:17.270Z","action":"idle","idle":true,"batchId":"5","state":1,"reason":"no live open batch"}
+{"ts":"2026-12-17T21:10:34.718Z","action":"idle","idle":true,"batchId":"5","state":1,"reason":"no live open batch"}
