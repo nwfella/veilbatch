@@ -3,31 +3,31 @@
   "chainId": 97,
   "rpc": "https://bsc-testnet-rpc.publicnode.com",
   "explorer": "https://testnet.bscscan.com",
-  "deployedAt": "2026-12-17T03:05:22.165Z",
+  "deployedAt": "2026-12-17T03:48:47.062Z",
   "deployer": "0xF8403a95277CE4c77A699BBA842C703381a7c767",
   "quoteToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "baseToken": "0xa7aab1578067d358488c30a1437dc9988744ed4c",
   "mockWbnb": "0xf916397a3bf5aefac292d4751d342a2c5bc542c5",
-  "oracle": "0xc51dab1693fcbb732b61b78a76f259147fcde054",
-  "veilbatch": "0x6316f003e9e207bf0b2373b9e9a7c7badee2af3a",
-  "batchDuration": 180,
+  "oracle": "0x159807eba93d6b5ecfa871db474865c30e4592c6",
+  "veilbatch": "0x50c2be8f21ed28d32f04c2e2e346fdeee3034327",
+  "batchDuration": 600,
   "maxOrders": 8,
   "revealTimeout": 1800,
   "oraclePrice": "600000000",
   "oracleStaleness": "2592000",
-  "deployBlock": 148927514,
+  "deployBlock": 148933279,
   "batchId": "1",
-  "closesAt": "1797476900",
+  "closesAt": "1797479921",
   "txs": {
-    "oracle": "0x993044c93f697d9877c90e37f84d82fcd829626fdf80305a188bea4f00939dcc",
-    "veilbatch": "0xd642ebeeddba542dc8f2b7956d406192c03a70fa7e9479be25635933d684d859",
-    "openBatch": "0xa2185ad884b0de193404bca5e1b9c229dad2d076ab985d1821faa72cad037f9e"
+    "oracle": "0x7ee3c362e5ae6e668ac7fe0804a281b0d45952eb033ec17e364f87960fec4455",
+    "veilbatch": "0x00393f9f2970a9d90edbe1df5afb0db5cb8860406277d5dc17151884e190308a",
+    "openBatch": "0xcd3ba1bed9a8a76fdf44e983fa2198ba0e431c32d1d16165c72ea81f6a55ef99"
   },
   "gas": {
     "oracle": 382323,
-    "veilbatch": 3552635,
+    "veilbatch": 3552647,
     "openBatch": 70439
   },
-  "tbnbSpent": "0.0004005397",
-  "tbnbRemaining": "0.014516081"
+  "tbnbSpent": "0.0004005409",
+  "tbnbRemaining": "0.0116199803"
 }

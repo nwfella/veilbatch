@@ -1,0 +1,12 @@
+{
+  "name": "veilbatch-tools",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "VeilBatch keeper + tape bots (BSC testnet, chain 97)",
+  "license": "MIT",
+  "dependencies": {
+    "@fhevm/sdk": "0.14.9",
+    "viem": "2.55.19"
+  }
+}

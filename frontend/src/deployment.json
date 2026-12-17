@@ -1,12 +1,14 @@
 {
   "chainId": 97,
-  "veilbatch": "0x6316f003e9e207bf0b2373b9e9a7c7badee2af3a",
-  "oracle": "0xc51dab1693fcbb732b61b78a76f259147fcde054",
+  "veilbatch": "0x50c2be8f21ed28d32f04c2e2e346fdeee3034327",
+  "oracle": "0x159807eba93d6b5ecfa871db474865c30e4592c6",
   "quoteToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "baseToken": "0xa7aab1578067d358488c30a1437dc9988744ed4c",
-  "deployBlock": 148927514,
-  "batchDuration": 180,
+  "usdcMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "mockWbnb": "0xf916397a3bf5aefac292d4751d342a2c5bc542c5",
+  "deployBlock": 148933279,
+  "batchDuration": 600,
   "maxOrders": 8,
   "revealTimeout": 1800,
-  "deployedAt": "2026-12-17T03:05:22.165Z"
+  "deployedAt": "2026-12-17T03:48:47.062Z"
 }

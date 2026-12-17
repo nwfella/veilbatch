@@ -43,7 +43,11 @@
     "test:coverage": "hardhat test --coverage",
     "verify:sepolia": "hardhat verify --network sepolia",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/FHECounter.ts",
-    "m0": "node scripts/m0.mjs"
+    "m0": "node scripts/m0.mjs",
+    "deploy:frontend-instance": "node scripts/m3-deploy.mjs",
+    "keeper": "node tools/keeper.mjs --once",
+    "tape": "node tools/tape.mjs --once",
+    "fund:tape": "node tools/fund-tape.mjs"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",

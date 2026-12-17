@@ -1,0 +1,75 @@
+name: keeper
+
+# Every 10 minutes: settle the previous batch (close → KMS reveal → collect → distribute → finish →
+# sweep → open next) and let the tape post 5 fresh encrypted orders into the new 600 s window.
+# Logs (docs/keeper-log.jsonl, docs/tape-log.jsonl) are committed back to the repo as evidence.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      orders:
+        description: 'Number of tape orders to post (default 5)'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+env:
+  RPC_URL: https://bsc-testnet-rpc.publicnode.com
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - name: Install bot deps (viem + @fhevm/sdk only)
+        run: npm ci --prefix tools --no-audit --no-fund
+
+      - name: Keeper — settle previous batch, open next
+        id: keeper
+        continue-on-error: true
+        env:
+          BSC_TESTNET_PRIVATE_KEY: ${{ secrets.BSC_TESTNET_PRIVATE_KEY }}
+        run: node tools/keeper.mjs --once
+
+      - name: Tape — post encrypted orders into the open batch
+        id: tape
+        if: steps.keeper.outcome == 'success'
+        continue-on-error: true
+        env:
+          TAPE_KEYS: ${{ secrets.TAPE_KEYS }}
+        run: node tools/tape.mjs --once --orders ${{ github.event.inputs.orders || '5' }}
+
+      - name: Commit logs
+        if: always()
+        run: |
+          git config user.name "veilbatch-keeper"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/keeper-log.jsonl docs/tape-log.jsonl
+          if git diff --cached --quiet; then
+            echo "no log changes"
+          else
+            git commit -m "chore(keeper): cycle $(date -u +%FT%TZ)"
+            git push
+          fi
+
+      - name: Fail if keeper errored
+        if: steps.keeper.outcome != 'success'
+        run: |
+          echo "::error::keeper pass failed — see docs/keeper-log.jsonl"
+          exit 1

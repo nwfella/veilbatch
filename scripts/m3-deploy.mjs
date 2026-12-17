@@ -20,8 +20,9 @@ const Q = 1_000_000n;
 const CUSDC = '0xbD875FBC6048461f703691793049Da082CeF9e78';
 const CWBNB = '0xa7aab1578067d358488c30a1437dc9988744ed4c';
 const MWBNB = '0xf916397a3bf5aefac292d4751d342a2c5bc542c5';
+const USDC_MOCK = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC';
 const EXPLORER = 'https://testnet.bscscan.com';
-const BATCH_DURATION = 180n;
+const BATCH_DURATION = 600n; // 10 min → aligns with the */10 keeper cron (settle previous, open next)
 const MAX_ORDERS = 8;
 const REVEAL_TIMEOUT = 1800n;
 const ORACLE_PRICE = 600_000_000n;
@@ -125,6 +126,8 @@ async function main() {
         oracle: oracle.address,
         quoteToken: CUSDC,
         baseToken: CWBNB,
+        usdcMock: USDC_MOCK,
+        mockWbnb: MWBNB,
         deployBlock: Number(openR.blockNumber),
         batchDuration: Number(BATCH_DURATION),
         maxOrders: MAX_ORDERS,
