@@ -75,8 +75,20 @@ CI runs: contracts ✓ / frontend ✓ (`ci.yml`). Two CI-only failures were foun
 Measured per cycle (chain 97, ~0.1 gwei): 5-order batch ≈ 14–15M gas ≈ **0.0015 tBNB** (keeper); tape ≈ 0.6–0.9M
 gas for 5 orders + the periodic mint/approve/wrap top-ups ≈ **0.0002 tBNB** (tape accounts). An 8-order batch is
 ≈ 0.0023 tBNB. At `*/10` that is ≈ 0.2 tBNB/day — the keeper account needs a faucet top-up for long unattended
-runs (see README "Runway"). Tape accounts each hold 0.0012 tBNB (≈ 8–10 runs of own gas) and self-mint the mock
-tokens.
+runs. Tape accounts each hold 0.0012 tBNB (≈ 8–10 runs of own gas) and self-mint the mock tokens.
+
+Balances after the batch-3 cycle (04:28Z): keeper `0xF840…c767` **0.001773 tBNB** (≈ one more 5-order cycle),
+tape accounts 0.0003–0.0005 tBNB each. When the keeper is below `--min-balance` (default 0.001 tBNB) it logs
+`low-balance`, prints a `::warning::` annotation and **idles with exit 0** (no red cron) until funded.
+
+**Top-up steps** (faucets are CAPTCHA-gated — manual):
+
+1. Send tBNB to the keeper `0xF8403a95277CE4c77A699BBA842C703381a7c767`:
+   <https://www.bnbchain.org/en/testnet-faucet> (0.3 tBNB / 24 h, needs ~0.002 BNB on mainnet for the
+   verification step), or the QuickNode / BNB Discord `@bnbchain_official_bot` faucets. 0.05 tBNB ≈ 30 cycles
+   (~5 h); 0.3 tBNB ≈ 8 days at `*/10`.
+2. `npm run fund:tape` — tops any tape account below 0.0005 tBNB back to 0.0012 from the keeper.
+3. Mock tokens need no funding: tape mints USDCMock / MockWBNB itself (open `mint()`), approves and wraps.
 
 ## 7. Tooling gotchas hit
 

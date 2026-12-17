@@ -15,6 +15,7 @@ import {
   arg,
   getFhevm,
   nowSec,
+  pub,
   readVB,
   veilbatchAbi,
   waitTx,
@@ -180,6 +181,16 @@ function shortErr(e) {
 async function runOnce() {
   const t0 = Date.now();
   try {
+    // Graceful dry-run guard: an unfunded keeper idles with a warning instead of failing the cron.
+    const minBal = BigInt(Math.round(Number(arg('min-balance', 0.001)) * 1e6)) * 10n ** 12n;
+    const balance = await pub.getBalance({ address: account.address });
+    if (balance < minBal) {
+      const res = { idle: true, reason: 'keeper balance below --min-balance', balanceTbnb: (Number(balance) / 1e18).toFixed(6) };
+      appendJsonl(logFile, { ts: new Date().toISOString(), action: 'low-balance', ...res });
+      console.log(`::warning::keeper ${account.address} has ${res.balanceTbnb} tBNB (min ${(Number(minBal) / 1e18).toFixed(4)}) — top up from the BNB testnet faucet`);
+      console.log(JSON.stringify(res));
+      return res;
+    }
     const res = await pass();
     const line = { ts: new Date().toISOString(), action: 'pass', ...res, ms: Date.now() - t0 };
     appendJsonl(logFile, line);
