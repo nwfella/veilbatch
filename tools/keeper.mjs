@@ -25,6 +25,8 @@ const loop = process.argv.includes('--loop');
 const intervalMs = Number(arg('interval', 30000));
 const logFile = arg('log', 'docs/keeper-log.jsonl');
 const verbose = process.argv.includes('--verbose');
+const maxWaitSec = Number(arg('max-wait', 150));
+const noWait = process.argv.includes('--no-wait');
 
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 if (!PK) {
@@ -65,6 +67,15 @@ async function pass() {
     if (state === 1) {
       // Open
       if (now < Number(b.closesAt)) {
+        const remaining = Number(b.closesAt) - now;
+        // A cron run can land seconds before closesAt (the batch is opened mid-run by the previous
+        // cycle). If the window ends within max-wait, sleep it out and settle in the same pass
+        // instead of idling until the next run and skipping a cycle.
+        if (!noWait && remaining <= maxWaitSec) {
+          log({ action: 'wait', batchId: id, seconds: remaining + 3, closesAt: Number(b.closesAt) });
+          await new Promise((r) => setTimeout(r, (remaining + 3) * 1000));
+          continue;
+        }
         return {
           ...summary,
           idle: true,

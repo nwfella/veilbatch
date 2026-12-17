@@ -173,9 +173,18 @@ async function main() {
     return;
   }
 
+  // Don't stack a second tape pass on a batch that already has its orders (cron runs can land
+  // twice in one window when GitHub delays a scheduled run).
+  if (Number(b.orderCount) >= ordersWanted) {
+    const summary = { idle: true, batchId: cid.toString(), reason: 'batch already has orders', orderCount: Number(b.orderCount) };
+    log({ action: 'idle', ...summary });
+    console.log(JSON.stringify(summary));
+    return;
+  }
+
   const maxOrders = Number(await readVB('maxOrders'));
   const remaining = maxOrders - Number(b.orderCount);
-  const want = Math.min(ordersWanted, remaining);
+  const want = Math.min(ordersWanted - Number(b.orderCount), remaining);
   if (want <= 0) {
     const summary = { idle: true, batchId: cid.toString(), reason: 'batch full', orderCount: Number(b.orderCount) };
     log({ action: 'idle', ...summary });
