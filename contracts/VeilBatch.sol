@@ -292,7 +292,9 @@ contract VeilBatch is ZamaMultiChainConfig, Ownable {
             return;
         }
 
-        b.buyRatio = uint64((uint256(matched) * SCALE) / buyVol);
+        // Buyers round UP so the pool always collects at least `matched`; sellers round DOWN so the
+        // total owed never exceeds what was collected. Sub-unit dust stays in the contract (swept later).
+        b.buyRatio = uint64((uint256(matched) * SCALE + buyVol - 1) / buyVol);
         b.sellRatio = uint64((uint256(matched) * SCALE) / sellVolQuote);
         b.state = State.Settling;
         emit BatchRevealed(id, buyVol, sellVolQuote, matched, b.buyRatio, b.sellRatio);
@@ -351,8 +353,13 @@ contract VeilBatch is ZamaMultiChainConfig, Ownable {
         // base owed to a bid = quote received * SCALE / price; quote owed to an ask = base received * price / SCALE
         euint64 payBase = FHE.div(FHE.mul(o.quoteRecv, SCALE), b.clearingPrice);
         euint64 payQuote = FHE.div(FHE.mul(o.baseRecv, b.clearingPrice), SCALE);
-        euint64 outQuote = FHE.select(o.isBuy, FHE.asEuint64(0), payQuote);
-        euint64 outBase = FHE.select(o.isBuy, payBase, FHE.asEuint64(0));
+        euint64 owedQuote = FHE.select(o.isBuy, FHE.asEuint64(0), payQuote);
+        euint64 owedBase = FHE.select(o.isBuy, payBase, FHE.asEuint64(0));
+        // ERC-7984 transfers move the amount only when the whole amount is available (zero otherwise,
+        // no partial fill). Cap each payout at the contract's current encrypted balance so rounding
+        // dust can never silently zero a trader's payout: sum(payouts) <= sum(collected) by construction.
+        euint64 outQuote = FHE.min(owedQuote, _balanceOf(quoteToken));
+        euint64 outBase = FHE.min(owedBase, _balanceOf(baseToken));
 
         o.outQuote = outQuote;
         o.outBase = outBase;
@@ -513,17 +520,23 @@ contract VeilBatch is ZamaMultiChainConfig, Ownable {
 
     /// @dev Pulls `amount` of `token` from `from` into this contract (only if `from` approved this
     ///      contract as an operator) and returns the encrypted balance delta actually received.
-    ///      ERC-7984 transfers clamp to the available balance instead of reverting, so the delta is
-    ///      the source of truth for pass B.
+    ///      ERC-7984 transfers (OZ 0.5.x) are all-or-nothing: an insufficient balance transfers 0
+    ///      instead of reverting or clamping, so the measured delta is the source of truth for pass B.
     function _pullMeasured(IERC7984 token, address from, euint64 amount) internal returns (euint64 received) {
         if (!token.isOperator(from, address(this))) return FHE.asEuint64(0);
-        euint64 balBefore = token.confidentialBalanceOf(address(this));
-        if (!FHE.isInitialized(balBefore)) balBefore = FHE.asEuint64(0);
+        euint64 balBefore = _balanceOf(token);
         FHE.allowTransient(amount, address(token));
         token.confidentialTransferFrom(from, address(this), amount);
         euint64 balAfter = token.confidentialBalanceOf(address(this));
         if (!FHE.isInitialized(balAfter)) balAfter = FHE.asEuint64(0);
         received = FHE.sub(balAfter, balBefore);
+    }
+
+    /// @dev This contract's encrypted balance of `token`, normalised to an initialized handle
+    ///      (an uninitialized euint64 handle behaves as zero for the FHE library / OZ safe math).
+    function _balanceOf(IERC7984 token) internal returns (euint64) {
+        euint64 bal = token.confidentialBalanceOf(address(this));
+        return FHE.isInitialized(bal) ? bal : FHE.asEuint64(0);
     }
 
     /// @dev Sends the contract's whole (encrypted) balance of `token` to the treasury.
@@ -533,4 +546,5 @@ contract VeilBatch is ZamaMultiChainConfig, Ownable {
         FHE.allowTransient(bal, address(token));
         token.confidentialTransfer(treasury, bal);
     }
+
 }

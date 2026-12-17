@@ -1,0 +1,36 @@
+{
+  "note": "mock FHEVM stack, 8-order batch (4 crossing bids, 4 crossing asks)",
+  "gas": {
+    "submitOrder": 1189056,
+    "closeBatch": 6473741,
+    "revealBatch": 300450,
+    "collect": 2120684,
+    "distribute": 1962701
+  },
+  "hcu": {
+    "submitOrder": {
+      "globalHCU": 460032,
+      "maxHCUDepth": 224000
+    },
+    "closeBatch": {
+      "globalHCU": 7024592,
+      "maxHCUDepth": 2575000
+    },
+    "revealBatch": {
+      "globalHCU": 0,
+      "maxHCUDepth": 0
+    },
+    "collect": {
+      "globalHCU": 2741384,
+      "maxHCUDepth": 2007032
+    },
+    "distribute": {
+      "globalHCU": 3880128,
+      "maxHCUDepth": 1723000
+    }
+  },
+  "limits": {
+    "globalHCU": 20000000,
+    "maxHCUDepth": 5000000
+  }
+}

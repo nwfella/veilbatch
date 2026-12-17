@@ -8,6 +8,13 @@
 
 > Status: interface sketch + numbers below are grounded in the Zama docs (v0.12 Solidity guides, SDK v3 guides, testnet address pages, HCU table) as fetched Dec 16 2026. Nothing here is compiled yet. Re-verify symbol names and limits against the pinned package versions at first compile.
 
+> **Corrections after implementation (M1/M2, see `docs/M2-NOTES.md`):**
+> 1. **ERC-7984 (OZ 0.5.3) transfers are all-or-nothing, not clamping.** `_update` computes `transferred = FHE.select(balance >= amount, amount, 0)` — an insufficient balance moves **zero** (no revert, no partial fill). Settlement measures `balanceAfter - balanceBefore` per pull, and `distribute` caps every payout with `FHE.min(owed, contractBalance)` so a dust-level shortfall can never zero a trader's payout.
+> 2. **Ratios are asymmetric by design:** `buyRatio = ceil(matched*1e6/buyVol)` (pool collects at least `matched`), `sellRatio = floor(matched*1e6/sellVolQuote)` (never owes more than collected). Sub-unit dust stays in the pool and is swept to the treasury.
+> 3. **Wrapper is generic `ConfWrapper(underlying, name, symbol)`** (`contracts/ConfWrapper.sol`), used for both cWBNB and the local cUSDC stand-in; test tokens are `MockERC20(name, symbol, decimals)`.
+> 4. Installed stack: `@fhevm/solidity 0.14.9`, `@fhevm/sdk 0.14.9`, `@fhevm/hardhat-plugin-v3 0.14.1`, Hardhat 3.20, `@openzeppelin/confidential-contracts 0.5.3` (installed with `--legacy-peer-deps`), optimizer enabled in the default profile (VeilBatch 15,097 bytes).
+> 5. Measured mock HCU (`docs/hcu-mock.json`): `closeBatch` (8 orders) global **7,024,592** / depth **2,575,000**; `collect` 2,741,384 / 2,007,032; `distribute` 3,880,128 / 1,723,000; `submitOrder` 460,032. Under the 20M / 5M per-tx limits.
+
 ---
 
 ## 1. Why this wins (rubric mapping)
@@ -50,7 +57,7 @@ Originality vs prior winners: Season 2 had SealPad (sealed-bid token sale), Conf
 4. **Public reveal is async and 3-step:** `FHE.makePubliclyDecryptable(h)` → off-chain `sdk.decryption.decryptPublicValues([h...])` → on-chain `FHE.checkSignatures(handles, abiEncodedCleartexts, proof)`. Proof is bound to handle **order**. `checkSignatures` has **no replay protection** — the contract must guard with a state flag.
 5. **Decryption latency is seconds, not ms** — UX must show a pending state.
 6. **7-decimals / uint64 bounds:** confidential amounts are `euint64` (max 1.8447e19), wrapped tokens cap at 6 dp. Arithmetic **wraps** on overflow → range-guard encrypted inputs in-contract (§5).
-7. **ERC-7984 transfers clamp** to available balance instead of reverting (the sealed-bid auction tutorial measures `balanceAfter - balanceBefore` for exactly this reason). Verify against the pinned OZ version; our settlement is built on measured deltas regardless.
+7. **ERC-7984 transfers (OZ 0.5.x) are all-or-nothing** — an insufficient balance moves 0 instead of reverting or clamping (see correction #1 at the top). The settlement is built on measured `balanceAfter - balanceBefore` deltas and capped payouts regardless.
 8. **Input proofs are bound to `(contractAddress, userAddress)`** — encrypt with the VeilBatch address and `msg.sender`, or `FHE.fromExternal` reverts.
 9. **A contract cannot read `confidentialBalanceOf(msg.sender)` without ACL** → no on-chain solvency check at submit time; the SDK does a client-side balance check before submitting, and settlement tolerates shortfalls by construction (§10).
 10. **HCU metering:** docs quote **20,000,000 HCU per tx** global and **5,000,000 HCU depth** per tx (from the devnet; BSC's live values sit in `BNB_HCU_LIMIT`). Budgets in §7 are designed for 20M/5M, with an N=4 fallback if BSC reads 5M global.
@@ -169,7 +176,7 @@ Events: `BatchOpened`, `OrderSubmitted(batchId, index, trader, sideHandle, amoun
 
 ### 5.2 Supporting contracts
 - `MockWBNB.sol` — ERC-20, 6 dp, `mint(address,uint256)` open faucet capped per call.
-- `ConfWBNB.sol` — `contract ConfWBNB is ERC7984ERC20Wrapper, ZamaEthereumConfig { constructor(IERC20 u) ERC7984ERC20Wrapper(u) ERC7984("Confidential WBNB","cWBNB","") {} }` (confirm base order per OZ v0.4 sample).
+- `ConfWrapper.sol` — `contract ConfWrapper is ERC7984ERC20Wrapper, ZamaMultiChainConfig { constructor(IERC20 u, string memory n, string memory s) ERC7984ERC20Wrapper(u) ERC7984(n, s, "") {} }` — generic wrapper used for cWBNB and the local cUSDC stand-in (see correction #3).
 - `MockOracle.sol` — Chainlink-shaped `latestRoundData()` + `setPrice(uint64 ticks)` (owner) + `updatedAt` freshness check used by `closeBatch`.
 - `VeilBatchLens.sol` — optional view bundler for the UI (current batch + last N batches + order handles in one call).
 
@@ -240,8 +247,8 @@ function revealBatch(uint64 id, bytes calldata abiEncodedCleartexts, bytes calld
     (uint64 buyVol, uint64 sellVolQuote) = abi.decode(abiEncodedCleartexts, (uint64, uint64));
     uint64 matched = buyVol < sellVolQuote ? buyVol : sellVolQuote;
     if (matched == 0) { b.state = State.Settled; b.collected = b.orderCount; b.distributed = b.orderCount; emit BatchRevealed(id, buyVol, sellVolQuote, 0, 0, 0); return; }
-    b.buyRatio  = uint64((uint256(matched) * RATIO_SCALE) / buyVol);
-    b.sellRatio = uint64((uint256(matched) * RATIO_SCALE) / sellVolQuote);
+    b.buyRatio  = uint64((uint256(matched) * RATIO_SCALE + buyVol - 1) / buyVol); // ceil (pool never short)
+    b.sellRatio = uint64((uint256(matched) * RATIO_SCALE) / sellVolQuote);        // floor (never over-owe)
     b.state = State.Settling;
     emit BatchRevealed(id, buyVol, sellVolQuote, matched, b.buyRatio, b.sellRatio);
 }
@@ -410,7 +417,7 @@ const dec = await sdk.decryption.decryptValues([
 
 - **No operator/custodian.** Keeper is permissionless and unprivileged: it can only call `closeBatch` (reads the on-chain oracle), `revealBatch` (must present a valid KMS proof), `collect`/`distribute` (amounts are fixed by prior on-chain state), `abortBatch` (only after timeout).
 - **Oracle trust:** testnet uses `MockOracle` with an owner-set price, freshness require (`now - updatedAt ≤ 60s`) and a ±20% sanity band vs the previous value. Mainnet path: Chainlink `AggregatorV3` (compose BNB/USD ÷ USDC/USD) or Pyth on BSC; same `IPriceOracle` interface. Documented as the only external trust assumption.
-- **Solvency at settle:** escrow-less — if a trader moved funds after submit, pass A pulls what is there (ERC-7984 clamps) and pass B computes payouts from **measured deltas**, so the contract never pays out more than it received; the shortfall stays as unconsumed base/quote and is swept to treasury after `Settled`. Accounting is conserved per leg. Document that this is "best-effort settlement like an AMM fill", and that production can add **hard escrow** using `confidentialTransferAndCall` + `onConfidentialTransferReceived` at submit (the receiver hook is how a contract accepts an encrypted deposit and can then measure `delta` at submit time) — listed as the mainnet upgrade, not built for the hackathon.
+- **Solvency at settle:** escrow-less — if a trader moved funds after submit, pass A pulls what is there (all-or-nothing ERC-7984 transfer: 0 if short) and pass B computes payouts from **measured deltas**, capping each with `FHE.min(owed, contractBalance)` (see correction #1), so the contract never pays out more than it received; the shortfall stays as unconsumed base/quote and is swept to treasury after `Settled`. Accounting is conserved per leg. Document that this is "best-effort settlement like an AMM fill", and that production can add **hard escrow** using `confidentialTransferAndCall` + `onConfidentialTransferReceived` at submit (the receiver hook is how a contract accepts an encrypted deposit and can then measure `delta` at submit time) — listed as the mainnet upgrade, not built for the hackathon.
 - **Bounds & overflow:** range guard in ciphertext (§4), N=8 cap, `MAX_PRICE`, `MAX_AMOUNT`; dust ≤ N units/order; `sweepDust` clears residue.
 - **Replay:** state guards on `revealBatch`; `checkSignatures` is not replay-safe on its own (docs).
 - **Pause:** owner/guardian pause blocks `submitOrder`/`closeBatch`; no admin path touches user funds (there are none held between batches).
