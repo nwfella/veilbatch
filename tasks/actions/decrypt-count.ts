@@ -9,7 +9,7 @@ const decryptCount: NewTaskActionFunction<Args> = async ({ address }, hre) => {
   const connection = await hre.network.create();
   const wallet = await firstWallet(connection);
   const counter = await connection.viem.getContractAt('FHECounter', contractAddress);
-  const encryptedCount = await counter.read.getCount();
+  const encryptedCount = (await counter.read.getCount()) as `0x${string}`;
 
   if (BigInt(encryptedCount) === 0n) {
     console.log('Clear count: 0');

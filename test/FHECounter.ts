@@ -26,7 +26,7 @@ void describe('FHECounter', async function () {
     await counter.write.increment([encryptedOne.externalEuint32, encryptedOne.inputProof]);
 
     const clearCount = await fhevm.helpers.decryptUint32({
-      euint32: await counter.read.getCount(),
+      euint32: (await counter.read.getCount()) as `0x${string}`,
       contractAddress: counter.address,
       userAddress: alice.account.address,
     });
@@ -45,7 +45,7 @@ void describe('FHECounter', async function () {
     await counter.write.decrement([encryptedOne.externalEuint32, encryptedOne.inputProof]);
 
     const clearCount = await fhevm.helpers.decryptUint32({
-      euint32: await counter.read.getCount(),
+      euint32: (await counter.read.getCount()) as `0x${string}`,
       contractAddress: counter.address,
       userAddress: alice.account.address,
     });
