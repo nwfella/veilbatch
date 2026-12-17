@@ -4,8 +4,11 @@
     "module": "node20",
     "target": "es2023",
     "skipLibCheck": true,
+    "noEmit": true,
     "outDir": "dist",
     "types": ["node"],
     "verbatimModuleSyntax": true
-  }
+  },
+  "include": ["hardhat.config.ts", "tasks", "test", "scripts", "ignition"],
+  "exclude": ["node_modules", "artifacts", "cache", "deployments", "dist", "frontend", "tools"]
 }
