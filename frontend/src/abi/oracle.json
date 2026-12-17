@@ -1,0 +1,40 @@
+[
+ {
+  "name": "readPriceTicks",
+  "type": "function",
+  "stateMutability": "view",
+  "inputs": [],
+  "outputs": [
+   {
+    "type": "uint64"
+   }
+  ]
+ },
+ {
+  "name": "latest",
+  "type": "function",
+  "stateMutability": "view",
+  "inputs": [],
+  "outputs": [
+   {
+    "type": "uint64",
+    "name": "price"
+   },
+   {
+    "type": "uint256",
+    "name": "updatedAt"
+   }
+  ]
+ },
+ {
+  "name": "maxStaleness",
+  "type": "function",
+  "stateMutability": "view",
+  "inputs": [],
+  "outputs": [
+   {
+    "type": "uint256"
+   }
+  ]
+ }
+]

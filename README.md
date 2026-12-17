@@ -97,6 +97,31 @@ To deploy to another supported network, add a network entry to `hardhat.config.t
 > The plugin's encryption and decryption work on development networks only: in-process Hardhat, `hardhat node`, and
 > anvil.
 
+## Frontend (VeilBatch web app)
+
+`frontend/` is a Vite + React + TypeScript single-page app (viem + `@fhevm/sdk` in the browser; handwritten CSS).
+Routes: `/` batch board with the masked order feed, `/trade` shield panels + operator approval + encrypted order
+ticket, `/portfolio` orders + one-permit fill decryption, `/batch/:id` 4-step settlement stepper (close → KMS
+public decrypt + proof → collect → distribute/finish), `/under-the-hood` confidentiality design.
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://127.0.0.1:5173 (reads the live instance from src/deployment.json)
+npm run build      # tsc + vite build → dist/
+npm run gate       # headless-Chrome browser gate against the dev server (needs a dev burner, below)
+```
+
+- Contract addresses come from `frontend/src/deployment.json` (written by `node scripts/m3-deploy.mjs`, which
+  deploys MockOracle + VeilBatch on chain 97 and copies the ABIs into `frontend/src/abi/`).
+- **Dev burner** (testnet only): put `VITE_DEV_BURNER_KEY=0x…` in `frontend/.env.development.local`
+  (git-ignored, loaded only in dev). Append `?burner=1` to auto-connect it. A production build never reads it.
+- The browser gate (`frontend/scripts/gate.mjs`, zero-dependency CDP driver in `scripts/cdp.mjs`) asserts 43
+  checks across the full flow and writes `frontend/gate-out/gate-report.json` + screenshots. Details and the
+  bugs it caught: `docs/M3-NOTES.md`.
+- Hosting: `dist/` is static and base-relative — it works on Vercel (`cd frontend && npx vercel --prod`) or
+  GitHub Pages (`gh-pages` branch, no rewrite rules needed thanks to HashRouter).
+
 ## Scripts
 
 | Script                  | Description                        |

@@ -1,0 +1,1169 @@
+[
+ {
+  "inputs": [
+   {
+    "internalType": "contract IERC7984",
+    "name": "quoteToken_",
+    "type": "address"
+   },
+   {
+    "internalType": "contract IERC7984",
+    "name": "baseToken_",
+    "type": "address"
+   },
+   {
+    "internalType": "contract IPriceOracle",
+    "name": "oracle_",
+    "type": "address"
+   },
+   {
+    "internalType": "address",
+    "name": "treasury_",
+    "type": "address"
+   },
+   {
+    "internalType": "uint64",
+    "name": "batchDuration_",
+    "type": "uint64"
+   },
+   {
+    "internalType": "uint16",
+    "name": "maxOrders_",
+    "type": "uint16"
+   },
+   {
+    "internalType": "uint64",
+    "name": "revealTimeout_",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "constructor"
+ },
+ {
+  "inputs": [],
+  "name": "AlreadyCancelled",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "AlreadyDone",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BadIndex",
+  "type": "error"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "price",
+    "type": "uint64"
+   }
+  ],
+  "name": "BadOraclePrice",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BadParam",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "BatchNotOpen",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "CollectFirst",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "InvalidKMSSignatures",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NoOpenBatch",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotComplete",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotOpen",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotOperator",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotSettled",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotSettling",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "NotTrader",
+  "type": "error"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "owner",
+    "type": "address"
+   }
+  ],
+  "name": "OwnableInvalidOwner",
+  "type": "error"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "account",
+    "type": "address"
+   }
+  ],
+  "name": "OwnableUnauthorizedAccount",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "Paused",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "RevealNotTimedOut",
+  "type": "error"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "bytes32",
+    "name": "handle",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "address",
+    "name": "sender",
+    "type": "address"
+   }
+  ],
+  "name": "SenderNotAllowedToUseHandle",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "TooEarly",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "TooLate",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "TooManyOrders",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "WrongState",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "ZamaProtocolUnsupported",
+  "type": "error"
+ },
+ {
+  "inputs": [],
+  "name": "ZeroAddress",
+  "type": "error"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   }
+  ],
+  "name": "BatchAborted",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "price",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "buyVolHandle",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "sellVolQuoteHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "BatchClosed",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "opensAt",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "closesAt",
+    "type": "uint64"
+   }
+  ],
+  "name": "BatchOpened",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "buyVol",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "sellVolQuote",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "matchedQuote",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "buyRatio",
+    "type": "uint64"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "sellRatio",
+    "type": "uint64"
+   }
+  ],
+  "name": "BatchRevealed",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   }
+  ],
+  "name": "BatchSettled",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "to",
+    "type": "address"
+   }
+  ],
+  "name": "DustSwept",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "oracle",
+    "type": "address"
+   }
+  ],
+  "name": "OracleSet",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "name": "OrderCancelled",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "quoteRecvHandle",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "baseRecvHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "OrderCollected",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "outQuoteHandle",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "outBaseHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "OrderDistributed",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "uint64",
+    "name": "batchId",
+    "type": "uint64"
+   },
+   {
+    "indexed": true,
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "trader",
+    "type": "address"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "sideHandle",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "amountHandle",
+    "type": "bytes32"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes32",
+    "name": "limitHandle",
+    "type": "bytes32"
+   }
+  ],
+  "name": "OrderSubmitted",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "previousOwner",
+    "type": "address"
+   },
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "newOwner",
+    "type": "address"
+   }
+  ],
+  "name": "OwnershipTransferred",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": false,
+    "internalType": "uint16",
+    "name": "maxOrders",
+    "type": "uint16"
+   },
+   {
+    "indexed": false,
+    "internalType": "uint64",
+    "name": "revealTimeout",
+    "type": "uint64"
+   }
+  ],
+  "name": "ParamsSet",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": false,
+    "internalType": "bool",
+    "name": "paused",
+    "type": "bool"
+   }
+  ],
+  "name": "PausedSet",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": false,
+    "internalType": "bytes32[]",
+    "name": "handlesList",
+    "type": "bytes32[]"
+   },
+   {
+    "indexed": false,
+    "internalType": "bytes",
+    "name": "abiEncodedCleartexts",
+    "type": "bytes"
+   }
+  ],
+  "name": "PublicDecryptionVerified",
+  "type": "event"
+ },
+ {
+  "anonymous": false,
+  "inputs": [
+   {
+    "indexed": true,
+    "internalType": "address",
+    "name": "treasury",
+    "type": "address"
+   }
+  ],
+  "name": "TreasurySet",
+  "type": "event"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_AMOUNT",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_ORDERS_CAP",
+  "outputs": [
+   {
+    "internalType": "uint16",
+    "name": "",
+    "type": "uint16"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "MAX_PRICE",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "SCALE",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   }
+  ],
+  "name": "abortBatch",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "baseToken",
+  "outputs": [
+   {
+    "internalType": "contract IERC7984",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "batchDuration",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   },
+   {
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "name": "cancelOrder",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   }
+  ],
+  "name": "closeBatch",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   },
+   {
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "name": "collect",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "confidentialProtocolId",
+  "outputs": [
+   {
+    "internalType": "uint256",
+    "name": "",
+    "type": "uint256"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "currentBatchId",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   },
+   {
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "name": "distribute",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   }
+  ],
+  "name": "finishBatch",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   }
+  ],
+  "name": "getBatch",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint64",
+      "name": "openedAt",
+      "type": "uint64"
+     },
+     {
+      "internalType": "uint64",
+      "name": "closesAt",
+      "type": "uint64"
+     },
+     {
+      "internalType": "enum VeilBatch.State",
+      "name": "state",
+      "type": "uint8"
+     },
+     {
+      "internalType": "uint16",
+      "name": "orderCount",
+      "type": "uint16"
+     },
+     {
+      "internalType": "uint16",
+      "name": "collected",
+      "type": "uint16"
+     },
+     {
+      "internalType": "uint16",
+      "name": "distributed",
+      "type": "uint16"
+     },
+     {
+      "internalType": "uint64",
+      "name": "clearingPrice",
+      "type": "uint64"
+     },
+     {
+      "internalType": "uint64",
+      "name": "buyRatio",
+      "type": "uint64"
+     },
+     {
+      "internalType": "uint64",
+      "name": "sellRatio",
+      "type": "uint64"
+     },
+     {
+      "internalType": "euint64",
+      "name": "encBuyVol",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "encSellVolBase",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "encSellVolQuote",
+      "type": "bytes32"
+     }
+    ],
+    "internalType": "struct VeilBatch.Batch",
+    "name": "",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   },
+   {
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "name": "getOrder",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "address",
+      "name": "trader",
+      "type": "address"
+     },
+     {
+      "internalType": "ebool",
+      "name": "isBuy",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "amount",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "limitPrice",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "ebool",
+      "name": "crosses",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "bool",
+      "name": "cancelled",
+      "type": "bool"
+     },
+     {
+      "internalType": "bool",
+      "name": "collected",
+      "type": "bool"
+     },
+     {
+      "internalType": "bool",
+      "name": "distributed",
+      "type": "bool"
+     },
+     {
+      "internalType": "euint64",
+      "name": "quoteRecv",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "baseRecv",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "outQuote",
+      "type": "bytes32"
+     },
+     {
+      "internalType": "euint64",
+      "name": "outBase",
+      "type": "bytes32"
+     }
+    ],
+    "internalType": "struct VeilBatch.Order",
+    "name": "",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "maxOrders",
+  "outputs": [
+   {
+    "internalType": "uint16",
+    "name": "",
+    "type": "uint16"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "openBatch",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "oracle",
+  "outputs": [
+   {
+    "internalType": "contract IPriceOracle",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "owner",
+  "outputs": [
+   {
+    "internalType": "address",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "paused",
+  "outputs": [
+   {
+    "internalType": "bool",
+    "name": "",
+    "type": "bool"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "quoteToken",
+  "outputs": [
+   {
+    "internalType": "contract IERC7984",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "renounceOwnership",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint64",
+    "name": "id",
+    "type": "uint64"
+   },
+   {
+    "internalType": "bytes",
+    "name": "abiEncodedCleartexts",
+    "type": "bytes"
+   },
+   {
+    "internalType": "bytes",
+    "name": "decryptionProof",
+    "type": "bytes"
+   }
+  ],
+  "name": "revealBatch",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "revealTimeout",
+  "outputs": [
+   {
+    "internalType": "uint64",
+    "name": "",
+    "type": "uint64"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "contract IPriceOracle",
+    "name": "oracle_",
+    "type": "address"
+   }
+  ],
+  "name": "setOracle",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint16",
+    "name": "maxOrders_",
+    "type": "uint16"
+   },
+   {
+    "internalType": "uint64",
+    "name": "revealTimeout_",
+    "type": "uint64"
+   }
+  ],
+  "name": "setParams",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "bool",
+    "name": "paused_",
+    "type": "bool"
+   }
+  ],
+  "name": "setPaused",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "treasury_",
+    "type": "address"
+   }
+  ],
+  "name": "setTreasury",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "externalEbool",
+    "name": "encIsBuy",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "externalEuint64",
+    "name": "encAmount",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "externalEuint64",
+    "name": "encLimitPrice",
+    "type": "bytes32"
+   },
+   {
+    "internalType": "bytes",
+    "name": "inputProof",
+    "type": "bytes"
+   }
+  ],
+  "name": "submitOrder",
+  "outputs": [
+   {
+    "internalType": "uint16",
+    "name": "index",
+    "type": "uint16"
+   }
+  ],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "sweepDust",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "newOwner",
+    "type": "address"
+   }
+  ],
+  "name": "transferOwnership",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "name": "treasury",
+  "outputs": [
+   {
+    "internalType": "address",
+    "name": "",
+    "type": "address"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ }
+]
