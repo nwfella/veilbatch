@@ -1,0 +1,165 @@
+{
+  "startedAt": "2026-12-17T00:44:26.174Z",
+  "network": "bsc-testnet (97)",
+  "address": "0xF8403a95277CE4c77A699BBA842C703381a7c767",
+  "contracts": {
+    "mwbnb": "0xf916397a3bf5aefac292d4751d342a2c5bc542c5",
+    "cwbnb": "0xa7aab1578067d358488c30a1437dc9988744ed4c",
+    "oracle": "0x26f5106d66c49e61a584be7fc5405bd551560cda",
+    "veibatch": "0x2a81f081756541d8f6c7068cc7c4806aa7d0a505"
+  },
+  "txs": {
+    "deploy_mWBNB": "0x0df2f4dd0c35e239eaa4fe18db418793130d85b501830495b23f8f3aff935838",
+    "deploy_cWBNB": "0x23ed4fc7bc657daa63663f97853b90fc95a1168b1686e316efb6c8929972e815",
+    "deploy_oracle": "0x69148114ab2bdaf2979542feceb3fca38c705d0d599011be2356d37ccba14557",
+    "deploy_veilbatch": "0x9a57aa7efcfccd4fa3683b19829962703c31a0792177539ff2da78c3aa087b7c",
+    "mint_10k_mWBNB": "0x01a0aa40749e47a7c7f3c0f6ccc05434da454455eb7aff1a66dcb8de23fb5794",
+    "approve_mWBNB": "0x8f011e954b60a2b46147334d2094f549e0bda50e63db07e79e4e5fac3956ebad",
+    "wrap_5k_mWBNB": "0x94e30ec9d23d13299d79e707ba35ed33fadc24ef5f73f47189c2291001323d03",
+    "setOperator_cUSDC": "0x807b3c76525339d18649c4b5d8716d0c2a6f36fbbdc0972b0dd9762e9fdfe5cc",
+    "setOperator_cWBNB": "0x2ef9b6e4e750cd4f11102d0e67a64ecf81125569a2d4f179e4b47bd4519cd3d6",
+    "openBatch": "0x17876d19d2e3899636ae96a7c6dc94add07aa9aee0c86c21c553cddb20c05138",
+    "submit_0_bid_120_@620": "0x64a7734d29b3e86c759f2721d31b6b5d53fa8809b2997b9651f802c90757c683",
+    "submit_1_bid_80_@605": "0xfa41a1c728105e33d32390db46bece8d946515b6529b99858d140d1681b59717",
+    "submit_2_bid_300_@590_(no_cross)": "0x26680dd80e3050380954a9e8e3073df6ccd5cb68b3def6014d38c9413edd636d",
+    "submit_3_bid_100_@650": "0x0dfc86b34ce4e25f64d72a3ab6f88c50ebc681ed7615e871f00aa6e1f5c69d1d",
+    "submit_4_ask_0.10_@580": "0x4d5a6dff6a9e2387f01f098f393fd8ee6d5672b5477ffe5b5547e4168521eab9",
+    "submit_5_ask_0.15_@600": "0x223f521e7a95b983895eaf36ce7932ddf930cadc2b9f874030e9ad029794fd3a",
+    "submit_6_ask_0.25_@640_(no_cross)": "0xab5e68162c30f1577716fb462cd920eb58b6f70afa398a37ff680ae16d00502a",
+    "submit_7_ask_0.12_@550": "0xd3024781a3be8dfc5c39520a1f57327f917660b5693c9a89328caa855331850d",
+    "closeBatch": "0x1c1a0bacd67102a981a6816a2d3065a2c1a9234103e115d29299cb08e9e87f69",
+    "revealBatch": "0x0dc450a09da357bd4e1b40b1f9e07757568585caa9a9bc3b895aaf49d0cd92a9",
+    "collect_0": "0xa1296f79f3082895824aba27d600699d0b42e4d47a59855dd144d85a9ef94f38",
+    "collect_1": "0x17a5ccf786e907ba35c998722d3a46002b99ce6da54f258257ce6d531ea743db",
+    "collect_2": "0xd85732e1f6cf57dd01dafeb9da325aa4908de5936de066d55967fae5acc7ab18",
+    "collect_3": "0xb361b56fa43d683b006c7cbb8314f270a89deba3ae8723153e7675dec3c64e44",
+    "collect_4": "0xee96492f917bacef1f3cd62b412599bbd2bd20dd4cdd2bed17ea3722653eee61",
+    "collect_5": "0x6a8090656f79bffc930e82dcecaad9612aa9d7e04330a280ace8c19d5b6edbd8",
+    "collect_6": "0x6100aab62d5eadc4303138af28fd24ee116ac4d6272d3b7e799e7ddc3f0b581e",
+    "collect_7": "0x863c150b766f75ca1e9aca8296b4c80d6fb455a47923eadf5a0e03e2849bc990",
+    "distribute_0": "0xabc0a9972116482ecc847ee99e902898e00eb6c31372eea2191a409500d279ee",
+    "distribute_1": "0xf6e3574a0bea2c4cca612f42b6610a435700768886fddedbfb542f9efaaffb1b",
+    "distribute_2": "0xe1f3e6c8fa679b539d166042dd0b5331b7254aea159553e7eb036a96be0d37a7",
+    "distribute_3": "0x9b0a6237207d748b9fb0f919254307613dc9dba3065f90a02a7fce6eee5f009e",
+    "distribute_4": "0x557e44be973047542ca806f15a7540454f883f0750d093e4c49a9bc3fef71be9",
+    "distribute_5": "0xee74bcbdc3ca22a486065974ddfcae9063e0b3a8126d5d4f9dee807f0efaac28",
+    "distribute_6": "0x6aeef97a2e43a098e8718ee982f18f985598b3b56cd198c2086797a173f897b5",
+    "distribute_7": "0x3690d77abfe91895a8f09fe203caeea3e64b41535897e6466e2a57407df8d3f8",
+    "finishBatch": "0x5ca6ad32e44366cc7ed2f76c574ea9d2dd36952efc6328ed3470a96e57a1b567",
+    "sweepDust": "0xfb9a2544cee831cac0c454dce941530baabdf45f2ef0a9414a7686169ba4be35"
+  },
+  "gas": {
+    "deploy_mWBNB": 534726,
+    "deploy_cWBNB": 2484954,
+    "deploy_oracle": 382335,
+    "deploy_veilbatch": 3552635,
+    "mint_10k_mWBNB": 68417,
+    "approve_mWBNB": 46342,
+    "wrap_5k_mWBNB": 363338,
+    "setOperator_cUSDC": 51198,
+    "setOperator_cWBNB": 46205,
+    "openBatch": 70439,
+    "submit_0_bid_120_@620": 630924,
+    "submit_1_bid_80_@605": 630948,
+    "submit_2_bid_300_@590_(no_cross)": 630948,
+    "submit_3_bid_100_@650": 630912,
+    "submit_4_ask_0.10_@580": 630936,
+    "submit_5_ask_0.15_@600": 630948,
+    "submit_6_ask_0.25_@640_(no_cross)": 630912,
+    "submit_7_ask_0.12_@550": 630936,
+    "closeBatch": 2800473,
+    "revealBatch": 418641,
+    "collect_0": 1219801,
+    "collect_1": 1153909,
+    "collect_2": 1153909,
+    "collect_3": 1153909,
+    "collect_4": 1153909,
+    "collect_5": 1153909,
+    "collect_6": 1153909,
+    "collect_7": 1153909,
+    "distribute_0": 1074425,
+    "distribute_1": 1074437,
+    "distribute_2": 1074437,
+    "distribute_3": 1074437,
+    "distribute_4": 1074437,
+    "distribute_5": 1074437,
+    "distribute_6": 1074437,
+    "distribute_7": 1074437,
+    "finishBatch": 28388,
+    "sweepDust": 728631
+  },
+  "results": {
+    "aggregates": {
+      "buyVol": "300000000",
+      "sellVolQuote": "222000000",
+      "matchedQuote": "222000000",
+      "buyRatio": "740000",
+      "sellRatio": "1000000"
+    },
+    "orderPayouts": [
+      {
+        "index": 0,
+        "order": "bid 120 @620",
+        "outQuote": "0",
+        "outBase": "0.148"
+      },
+      {
+        "index": 1,
+        "order": "bid 80 @605",
+        "outQuote": "0",
+        "outBase": "0.098666"
+      },
+      {
+        "index": 2,
+        "order": "bid 300 @590 (no cross)",
+        "outQuote": "0",
+        "outBase": "0"
+      },
+      {
+        "index": 3,
+        "order": "bid 100 @650",
+        "outQuote": "0",
+        "outBase": "0.123333"
+      },
+      {
+        "index": 4,
+        "order": "ask 0.10 @580",
+        "outQuote": "60",
+        "outBase": "0"
+      },
+      {
+        "index": 5,
+        "order": "ask 0.15 @600",
+        "outQuote": "90",
+        "outBase": "0"
+      },
+      {
+        "index": 6,
+        "order": "ask 0.25 @640 (no cross)",
+        "outQuote": "0",
+        "outBase": "0"
+      },
+      {
+        "index": 7,
+        "order": "ask 0.12 @550",
+        "outQuote": "72",
+        "outBase": "0"
+      }
+    ],
+    "balancesAfterSettle": {
+      "cUSDC": "1000",
+      "cWBNB": "4999.999999"
+    },
+    "cWBNBAfterSweep": "5000",
+    "batchState": 4,
+    "clearingPrice": "600000000",
+    "collected": 8,
+    "distributed": 8,
+    "tbnbSpent": "0.0034516834"
+  },
+  "timing": {
+    "batchId": "1",
+    "closesAt": "1797468579",
+    "finishedAt": "2026-12-17T00:52:05.801Z"
+  }
+}

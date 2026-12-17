@@ -70,7 +70,46 @@ Result: **200/200 rounds matched, no assertion failures.**
 
 ## 5. Live BSC testnet 8-order run — `docs/e2e-m2.json`, `docs/e2e-m2.log`
 
-_(filled in after the run — see below)_
+Run: 2026-12-16 16:44–16:52 local; deployer/treasury `0xF8403a95277CE4c77A699BBA842C703381a7c767`; batch duration 180 s.
+
+| Contract | Address (chain 97) |
+|---|---|
+| MockWBNB (mWBNB, 6 dp) | `0xf916397a3bf5aefac292d4751d342a2c5bc542c5` |
+| ConfWrapper (cWBNB) | `0xa7aab1578067d358488c30a1437dc9988744ed4c` |
+| MockOracle (price 600e6, staleness 86400 s) | `0x26f5106d66c49e61a584be7fc5405bd551560cda` |
+| **VeilBatch** (quote = registry `cUSDCMock 0xbD87…9e78`) | `0x2a81f081756541d8f6c7068cc7c4806aa7d0a505` |
+
+Key txs: `openBatch 0x17876d19…`, `closeBatch 0x1c1a0bacd67102a981a6816a2d3065a2c1a9234103e115d29299cb08e9e87f69`,
+`revealBatch 0x0dc450a0…`, `finishBatch 0x5ca6ad32…`, `sweepDust 0xfb9a2544…` (full list in the JSON).
+
+**Aggregates after KMS public decryption** (oracle clearing price 600.000000):
+`buyVol = 300,000,000` · `sellVolQuote = 222,000,000` · `matchedQuote = 222,000,000` ·
+`buyRatio = 740,000` (ceil(222/300·1e6) exact) · `sellRatio = 1,000,000`.
+
+**Per-order payouts, user-decrypted by the trader** (all 8 orders, one wallet self-crossing for the e2e):
+
+| # | Order | outQuote (cUSDC) | outBase (cWBNB) |
+|---|---|---|---|
+| 0 | bid 120 @620 | 0 | 0.148 |
+| 1 | bid 80 @605 | 0 | 0.098666 |
+| 2 | bid 300 @590 (no cross) | 0 | 0 |
+| 3 | bid 100 @650 | 0 | 0.123333 |
+| 4 | ask 0.10 @580 | 60 | 0 |
+| 5 | ask 0.15 @600 | 90 | 0 |
+| 6 | ask 0.25 @640 (no cross) | 0 | 0 |
+| 7 | ask 0.12 @550 | 72 | 0 |
+
+Bids receive 0.369999 cWBNB (vs 0.37 delivered — 1 base-unit dust), asks receive 222 cUSDC exactly.
+Balances after settle: **cUSDC 1000.000000, cWBNB 4999.999999**; after `sweepDust`: **cWBNB 5000.000000**
+(the 0.000001 dust returns to the treasury). Batch state = 4 (`Settled`), `collected = 8`, `distributed = 8`.
+
+**Live gas** (chain 97, ~0.1 gwei): `submitOrder` 630,912–630,948 · `closeBatch` (8 orders) **2,800,473** ·
+`revealBatch` 418,641 · `collect` 1,153,909 (first 1,219,801) · `distribute` 1,074,437 (first 1,074,425) ·
+`finishBatch` 28,388 · `sweepDust` 728,631 · deploys: mWBNB 534,726, cWBNB 2,484,954, oracle 382,335,
+VeilBatch 3,552,635. Whole run spent **0.0034516834 tBNB**.
+
+**HCU headroom confirmed live:** BSC testnet accepted `closeBatch` at ~7.02M global / 2.58M depth HCU, so
+the live limit is at least that → `MAX_ORDERS = 8` stands; the N=4 fallback is not needed.
 
 ## 6. Gotchas learned
 
