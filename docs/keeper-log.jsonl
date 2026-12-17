@@ -69,3 +69,4 @@
 {"ts":"2026-12-17T04:37:46.832Z","action":"openBatch","batchId":"4","hash":"0x5d1a8024c75bb668888bdd92fa057a5b32007ce590807e58e7f6317584a6699f","gasUsed":55737,"ok":true,"afterBatch":"4"}
 {"ts":"2026-12-17T04:37:46.832Z","action":"pass","actions":["closeBatch","revealBatch","collect:0","collect:1","collect:2","collect:3","collect:4","distribute:0","distribute:1","distribute:2","distribute:3","distribute:4","finishBatch","sweepDust","openBatch"],"idle":false,"opened":true,"ms":70954}
 {"ts":"2026-12-17T10:54:32.928Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
+{"ts":"2026-12-17T17:03:16.535Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
