@@ -118,3 +118,4 @@
 {"ts":"2026-12-27T19:23:51.285Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
 {"ts":"2026-12-27T23:06:22.258Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
 {"ts":"2026-12-28T02:48:24.984Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
+{"ts":"2026-12-28T10:28:11.235Z","action":"low-balance","idle":true,"reason":"keeper balance below --min-balance","balanceTbnb":"0.000350"}
